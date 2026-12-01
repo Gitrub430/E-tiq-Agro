@@ -150,13 +150,14 @@
     document.getElementById('p-sugars').innerText = `${sugarG100.toFixed(1)} g`;
   }
 
-  function generateQR() {
+function generateQR() {
     const qrContainer = document.getElementById('qrcode');
     qrContainer.innerHTML = '';
+    const baseUrl = 'https://gitrub430.github.io/E-tik-Agro/';
     const lot = encodeURIComponent(document.getElementById('lot').value);
     const prod = encodeURIComponent(document.getElementById('product').value);
     new QRCode(qrContainer, {
-      text: `https://etiqagro.eus/v/${lot}?p=${prod}`,
+      text: `${baseUrl}?lote=${lot}&producto=${prod}`,
       width: 110,
       height: 110,
       colorDark: "#5b1829",
