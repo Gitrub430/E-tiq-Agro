@@ -9,6 +9,7 @@
     :root { --primary: #5b1829; --bg: #f8f9fa; --card: #ffffff; --text: #1f2937; }
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
     .container { max-width: 1000px; margin: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .container.consumer-only { max-width: 440px; grid-template-columns: 1fr; }
     @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
     .card { background: var(--card); padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
     h1 { color: var(--primary); font-size: 1.4rem; margin-top: 0; }
@@ -19,7 +20,9 @@
     button { background: var(--primary); color: white; border: none; padding: 12px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 16px; }
     button:hover { opacity: 0.92; }
     .btn-sec { background: #374151; margin-top: 8px; }
+    .btn-link { background: transparent; color: var(--primary); border: 1px solid var(--primary); margin-top: 12px; padding: 8px 12px; font-size: 0.85rem; }
     .phone-preview { border: 8px solid #1f2937; border-radius: 28px; padding: 18px; background: #fff; max-width: 340px; margin: auto; }
+    .consumer-only .phone-preview { border: none; border-radius: 0; padding: 8px; max-width: 100%; box-shadow: none; }
     .lang-bar { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 10px; }
     .lang-btn { width: auto; padding: 4px 8px; margin: 0; font-size: 0.75rem; background: #e5e7eb; color: #111; }
     .lang-btn.active { background: var(--primary); color: #fff; }
@@ -27,13 +30,14 @@
     td, th { border-bottom: 1px solid #e5e7eb; padding: 6px 4px; text-align: left; }
     #qrcode { display: flex; justify-content: center; margin: 16px 0; }
     .badge { background: #ecfdf5; color: #065f46; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-<div class="container">
+<div class="container" id="mainContainer">
   <!-- PANEL PRODUCTOR -->
-  <div class="card">
+  <div class="card" id="producerPanel">
     <span class="badge">MVP Prototipo · Reglamento UE 2021/2117</span>
     <h1>EtiqAgro · Generador QR y Lote</h1>
     <p style="font-size:0.85rem; color:#4b5563;">Introduce los datos del lote para generar la etiqueta electrónica obligatoria sin publicidad ni rastreo y la ficha interna de trazabilidad.</p>
@@ -73,9 +77,9 @@
     <button class="btn-sec" onclick="window.print()">Imprimir Ficha Interna de Trazabilidad (PDF)</button>
   </div>
 
-  <!-- VISTA PREVIA MÓVIL CONSUMIDOR -->
-  <div class="card" style="background:#f3f4f6;">
-    <h2 style="text-align:center; border:none;">Vista Previa en Móvil del Consumidor</h2>
+  <!-- VISTA ETIQUETA / CONSUMIDOR -->
+  <div class="card" id="consumerCard" style="background:#f3f4f6;">
+    <h2 id="previewTitle" style="text-align:center; border:none;">Vista Previa en Móvil del Consumidor</h2>
     <div class="phone-preview">
       <div class="lang-bar">
         <button class="lang-btn active" onclick="setLang('es', this)">ES</button>
@@ -103,6 +107,7 @@
 
       <div id="qrcode"></div>
       <p style="text-align:center; font-size:0.7rem; color:#6b7280; margin:0;">Etiqueta electrónica libre de rastreo comercial · Reg. (UE) 2021/2117</p>
+      <button type="button" class="btn-link hidden" id="backToProducerBtn" onclick="exitConsumerMode()">Abrir generador de productor</button>
     </div>
   </div>
 </div>
@@ -110,9 +115,9 @@
 <script>
   let currentLang = 'es';
   const dict = {
-    es: { lot: 'Lote:', nut: 'Información Nutricional (100 ml)', energy: 'Valor energético', carbs: 'Hidratos de carbono', sugars: 'de los cuales azúcares', fats: 'Grasas / Proteínas / Sal', ing: 'Ingredientes:', alg: 'Alérgenos:' },
-    eu: { lot: 'Lotea:', nut: 'Nutrizio-informazioa (100 ml)', energy: 'Balio energetikoa', carbs: 'Karbohidratoak', sugars: 'horietatik azukreak', fats: 'Koipeak / Proteinak / Gatza', ing: 'Osagaiak:', alg: 'Alergenoak:' },
-    en: { lot: 'Batch:', nut: 'Nutrition Declaration (100 ml)', energy: 'Energy', carbs: 'Carbohydrate', sugars: 'of which sugars', fats: 'Fat / Protein / Salt', ing: 'Ingredients:', alg: 'Allergens:' }
+    es: { lot: 'Lote:', nut: 'Información Nutricional (100 ml)', energy: 'Valor energético', carbs: 'Hidratos de carbono', sugars: 'de los cuales azúcares', fats: 'Grasas / Proteínas / Sal', ing: 'Ingredientes:', alg: 'Alérgenos:', labelHeading: 'Etiqueta Digital del Producto', backBtn: 'Abrir generador de productor' },
+    eu: { lot: 'Lotea:', nut: 'Nutrizio-informazioa (100 ml)', energy: 'Balio energetikoa', carbs: 'Karbohidratoak', sugars: 'horietatik azukreak', fats: 'Koipeak / Proteinak / Gatza', ing: 'Osagaiak:', alg: 'Alergenoak:', labelHeading: 'Produktuaren Etiketa Digitala', backBtn: 'Ekoizlearen sortzailea ireki' },
+    en: { lot: 'Batch:', nut: 'Nutrition Declaration (100 ml)', energy: 'Energy', carbs: 'Carbohydrate', sugars: 'of which sugars', fats: 'Fat / Protein / Salt', ing: 'Ingredients:', alg: 'Allergens:', labelHeading: 'Digital Product Label', backBtn: 'Open producer generator' }
   };
 
   function setLang(lang, btn) {
@@ -132,6 +137,7 @@
     document.getElementById('lbl-fats').innerText = t.fats;
     document.getElementById('lbl-ing').innerText = t.ing;
     document.getElementById('lbl-alg').innerText = t.alg;
+    document.getElementById('backToProducerBtn').innerText = t.backBtn;
 
     document.getElementById('p-producer').innerText = document.getElementById('producer').value;
     document.getElementById('p-product').innerText = document.getElementById('product').value;
@@ -149,14 +155,26 @@
     document.getElementById('p-sugars').innerText = `${sugarG100.toFixed(1)} g`;
   }
 
+  function buildConsumerUrl() {
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    const params = new URLSearchParams({
+      vista: 'etiqueta',
+      bodega: document.getElementById('producer').value,
+      producto: document.getElementById('product').value,
+      lote: document.getElementById('lot').value,
+      alc: document.getElementById('alc').value,
+      azucar: document.getElementById('sugar').value,
+      ingredientes: document.getElementById('ingredients').value,
+      alergenos: document.getElementById('allergens').value
+    });
+    return `${baseUrl}?${params.toString()}`;
+  }
+
   function generateQR() {
     const qrContainer = document.getElementById('qrcode');
     qrContainer.innerHTML = '';
-    const baseUrl = 'https://gitrub430.github.io/E-tiq-Agro/';
-    const lot = encodeURIComponent(document.getElementById('lot').value);
-    const prod = encodeURIComponent(document.getElementById('product').value);
     new QRCode(qrContainer, {
-      text: `${baseUrl}?lote=${lot}&producto=${prod}`,
+      text: buildConsumerUrl(),
       width: 110,
       height: 110,
       colorDark: "#5b1829",
@@ -164,8 +182,35 @@
     });
   }
 
+  function applyUrlState() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('vista') !== 'etiqueta') return;
+
+    if (params.has('bodega')) document.getElementById('producer').value = params.get('bodega');
+    if (params.has('producto')) document.getElementById('product').value = params.get('producto');
+    if (params.has('lote')) document.getElementById('lot').value = params.get('lote');
+    if (params.has('alc')) document.getElementById('alc').value = params.get('alc');
+    if (params.has('azucar')) document.getElementById('sugar').value = params.get('azucar');
+    if (params.has('ingredientes')) document.getElementById('ingredients').value = params.get('ingredientes');
+    if (params.has('alergenos')) document.getElementById('allergens').value = params.get('alergenos');
+
+    document.getElementById('producerPanel').classList.add('hidden');
+    document.getElementById('qrcode').classList.add('hidden');
+    document.getElementById('mainContainer').classList.add('consumer-only');
+    document.getElementById('consumerCard').style.background = '#ffffff';
+    document.getElementById('previewTitle').innerText = dict[currentLang].labelHeading;
+    document.getElementById('backToProducerBtn').classList.remove('hidden');
+  }
+
+  function exitConsumerMode() {
+    window.location.href = `${window.location.origin}${window.location.pathname}`;
+  }
+
+  applyUrlState();
   updatePreview();
-  generateQR();
+  if (new URLSearchParams(window.location.search).get('vista') !== 'etiqueta') {
+    generateQR();
+  }
 </script>
 </body>
 </html>
