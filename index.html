@@ -139,7 +139,6 @@
     document.getElementById('p-ing').innerText = document.getElementById('ingredients').value;
     document.getElementById('p-alg').innerText = document.getElementById('allergens').value;
 
-    // Cálculo estándar UE: 1ml alcohol = 0.789g * 7 kcal = 5.523 kcal | 1g azúcar = 4 kcal
     const alc = parseFloat(document.getElementById('alc').value) || 0;
     const sugarG100 = (parseFloat(document.getElementById('sugar').value) || 0) / 10;
     const kcal = Math.round((alc * 5.523) + (sugarG100 * 4) + 2);
@@ -150,7 +149,7 @@
     document.getElementById('p-sugars').innerText = `${sugarG100.toFixed(1)} g`;
   }
 
-function generateQR() {
+  function generateQR() {
     const qrContainer = document.getElementById('qrcode');
     qrContainer.innerHTML = '';
     const baseUrl = 'https://gitrub430.github.io/E-tiq-Agro/';
