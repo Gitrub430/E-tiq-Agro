@@ -4,159 +4,175 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EtiqAgro Euskadi - Etiqueta Digital QR</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root { --primary: #5b1829; --bg: #f8f9fa; --card: #ffffff; --text: #1f2937; }
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
-    .container { max-width: 1000px; margin: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    .container.solo-cliente { max-width: 440px; grid-template-columns: 1fr; }
-    @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
-    .card { background: var(--card); padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
-    h1 { color: var(--primary); font-size: 1.4rem; margin-top: 0; }
-    h2 { font-size: 1.1rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 12px 0 4px; }
-    input, textarea { width: 100%; padding: 9px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem; }
+    .grid-3 { max-width: 1260px; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
+    .grid-3.vista-qr-unica { max-width: 460px; grid-template-columns: 1fr; }
+    @media (max-width: 1024px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    h1 { color: var(--primary); font-size: 1.25rem; margin: 6px 0 10px; }
+    h2 { color: var(--primary); font-size: 1.1rem; margin: 6px 0 12px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin: 10px 0 4px; }
+    input, textarea { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 0.92rem; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    button { background: var(--primary); color: white; border: none; padding: 12px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 16px; }
+    button { background: var(--primary); color: white; border: none; padding: 11px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 14px; }
     button:hover { opacity: 0.92; }
     .btn-sec { background: #374151; margin-top: 8px; }
-    .phone-preview { border: 8px solid #1f2937; border-radius: 28px; padding: 18px; background: #fff; max-width: 340px; margin: auto; }
-    .solo-cliente .phone-preview { border: none; border-radius: 0; padding: 6px; max-width: 100%; }
-    .lang-bar { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 10px; }
+    .lang-bar { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 8px; }
     .lang-btn { width: auto; padding: 4px 8px; margin: 0; font-size: 0.75rem; background: #e5e7eb; color: #111; }
     .lang-btn.active { background: var(--primary); color: #fff; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; }
     td, th { border-bottom: 1px solid #e5e7eb; padding: 6px 4px; text-align: left; }
-    .qr-box-wrap { display: flex; flex-direction: column; align-items: center; margin: 16px 0; }
-    #qrcode { display: inline-block; padding: 16px; background: #ffffff; border: 1px solid #d1d5db; border-radius: 8px; }
-    #qrcode canvas { display: none; }
-    #qrcode img { display: block; width: 190px; height: 190px; }
-    .qr-link-note { font-size: 0.72rem; color: #4b5563; margin-top: 6px; word-break: break-all; text-align: center; }
-    .badge { background: #ecfdf5; color: #065f46; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .qr-panel { text-align: center; }
+    .qr-frame { display: inline-block; padding: 14px; background: #ffffff; border: 1px solid #d1d5db; border-radius: 10px; margin: 12px auto; }
+    .qr-frame canvas { display: none; }
+    .qr-frame img { display: block; width: 180px; height: 180px; }
+    .url-box { font-size: 0.72rem; color: #4b5563; word-break: break-all; background: #f3f4f6; padding: 8px; border-radius: 6px; margin-top: 8px; }
+    .badge { background: #ecfdf5; color: #065f46; padding: 3px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
     .oculto { display: none !important; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      #sec1Edicion, #sec3Qr, button, .lang-bar, .badge { display: none !important; }
+      .grid-3 { display: block; max-width: 100%; }
+      .card { box-shadow: none; padding: 0; }
+    }
   </style>
 </head>
 <body>
 
-<div class="container" id="contenedorPrincipal">
-  <div class="card" id="panelViticola">
-    <span class="badge">MVP Prototipo · Reglamento UE 2021/2117</span>
-    <h1>EtiqAgro · Panel Vitícola y QR</h1>
-    <p style="font-size:0.85rem; color:#4b5563;">Edita los datos del lote y pulsa "Generar QR de Etiqueta". El QR usa un enlace corto para leerse rápido con el móvil.</p>
+<div class="grid-3" id="layoutPrincipal">
 
-    <label>Bodega / Viticultor</label>
-    <input type="text" id="producer" value="Bodegas Rioja Alavesa S.L. (Oyón-Oion)" oninput="actualizarVista()">
+  <!-- SECCIÓN 1: EDICIÓN DE ETIQUETA -->
+  <section class="card" id="sec1Edicion">
+    <span class="badge">Sección 1 · Edición</span>
+    <h1>Edición de Etiqueta</h1>
+    <p style="font-size:0.82rem; color:#4b5563; margin-top:0;">Introduce o modifica los datos del lote. La ficha de impresión y el QR se actualizan al instante.</p>
+
+    <label>Bodega / Productor</label>
+    <input type="text" id="producer" value="Bodegas Rioja Alavesa S.L. (Oyón-Oion)" oninput="refrescarTodo()">
 
     <div class="row">
       <div>
-        <label>Nombre del Vino / Producto</label>
-        <input type="text" id="product" value="Crianza Tempranillo 2024" oninput="actualizarVista()">
+        <label>Producto</label>
+        <input type="text" id="product" value="Crianza Tempranillo 2024" oninput="refrescarTodo()">
       </div>
       <div>
         <label>Código de Lote</label>
-        <input type="text" id="lot" value="L-2026-04A" oninput="actualizarVista()">
+        <input type="text" id="lot" value="L-2026-04A" oninput="refrescarTodo()">
       </div>
     </div>
 
     <div class="row">
       <div>
         <label>Grado Alcohólico (% Vol.)</label>
-        <input type="number" step="0.1" id="alc" value="13.5" oninput="actualizarVista()">
+        <input type="number" step="0.1" id="alc" value="13.5" oninput="refrescarTodo()">
       </div>
       <div>
         <label>Azúcares residuales (g/L)</label>
-        <input type="number" step="0.1" id="sugar" value="1.8" oninput="actualizarVista()">
+        <input type="number" step="0.1" id="sugar" value="1.8" oninput="refrescarTodo()">
       </div>
     </div>
 
     <label>Ingredientes y Aditivos</label>
-    <textarea id="ingredients" rows="2" oninput="actualizarVista()">Uva Tempranillo, conservantes y antioxidantes (SULFITOS), estabilizantes (goma arábiga).</textarea>
+    <textarea id="ingredients" rows="2" oninput="refrescarTodo()">Uva Tempranillo, conservantes y antioxidantes (SULFITOS), estabilizantes (goma arábiga).</textarea>
 
     <label>Alérgenos</label>
-    <input type="text" id="allergens" value="Contiene SULFITOS" oninput="actualizarVista()">
+    <input type="text" id="allergens" value="Contiene SULFITOS" oninput="refrescarTodo()">
 
-    <button type="button" onclick="generarQR()">Generar QR de Etiqueta</button>
-    <button type="button" class="btn-sec" onclick="window.print()">Imprimir Ficha Interna de Trazabilidad (PDF)</button>
-  </div>
+    <button type="button" onclick="generarQR()">Actualizar QR de Etiqueta Digital</button>
+  </section>
 
-  <div class="card" id="tarjetaEtiqueta" style="background:#f3f4f6;">
-    <h2 id="tituloEtiqueta" style="text-align:center; border:none;">Preview Etiqueta Cliente</h2>
-    <div class="phone-preview">
-      <div class="lang-bar">
-        <button type="button" class="lang-btn active" onclick="cambiarIdioma('es', this)">ES</button>
-        <button type="button" class="lang-btn" onclick="cambiarIdioma('eu', this)">EU</button>
-        <button type="button" class="lang-btn" onclick="cambiarIdioma('en', this)">EN</button>
-      </div>
-      <div style="font-size:0.75rem; color:#6b7280;" id="p-producer"></div>
-      <h3 style="margin:4px 0; color:var(--primary);" id="p-product"></h3>
-      <div style="font-size:0.8rem; margin-bottom:10px;"><strong id="lbl-lot">Lote:</strong> <span id="p-lot"></span></div>
+  <!-- SECCIÓN 2: IMPRESIÓN DE DATOS DE ETIQUETA -->
+  <section class="card" id="sec2Impresion">
+    <span class="badge">Sección 2 · Impresión y Datos</span>
+    <h2 id="tituloFicha">Impresión de Datos de Etiqueta</h2>
 
-      <table>
-        <thead>
-          <tr><th id="lbl-nut">Información Nutricional (100 ml)</th><th>Valor</th></tr>
-        </thead>
-        <tbody>
-          <tr><td id="lbl-energy">Valor energético</td><td id="p-energy"></td></tr>
-          <tr><td id="lbl-carbs">Hidratos de carbono</td><td id="p-carbs"></td></tr>
-          <tr><td id="lbl-sugars">de los cuales azúcares</td><td id="p-sugars"></td></tr>
-          <tr><td id="lbl-fats">Grasas / Proteínas / Sal</td><td>0 g</td></tr>
-        </tbody>
-      </table>
-
-      <p style="font-size:0.8rem; margin-top:12px;"><strong id="lbl-ing">Ingredientes:</strong> <span id="p-ing"></span></p>
-      <p style="font-size:0.8rem; color:#991b1b;"><strong id="lbl-alg">Alérgenos:</strong> <span id="p-alg"></span></p>
-
-      <div class="qr-box-wrap" id="bloqueQr">
-        <div id="qrcode"></div>
-        <div class="qr-link-note" id="notaQr"></div>
-      </div>
-
-      <p style="text-align:center; font-size:0.7rem; color:#6b7280; margin:0;">Etiqueta electrónica libre de rastreo comercial · Reg. (UE) 2021/2117</p>
+    <div class="lang-bar">
+      <button type="button" class="lang-btn active" onclick="cambiarIdioma('es', this)">ES</button>
+      <button type="button" class="lang-btn" onclick="cambiarIdioma('eu', this)">EU</button>
+      <button type="button" class="lang-btn" onclick="cambiarIdioma('en', this)">EN</button>
     </div>
-  </div>
+
+    <div style="font-size:0.78rem; color:#6b7280;" id="p-producer"></div>
+    <h3 style="margin:4px 0; color:var(--primary);" id="p-product"></h3>
+    <div style="font-size:0.84rem; margin-bottom:8px;"><strong id="lbl-lot">Lote:</strong> <span id="p-lot"></span></div>
+
+    <table>
+      <thead>
+        <tr><th id="lbl-nut">Información Nutricional (100 ml)</th><th>Valor</th></tr>
+      </thead>
+      <tbody>
+        <tr><td id="lbl-energy">Valor energético</td><td id="p-energy"></td></tr>
+        <tr><td id="lbl-carbs">Hidratos de carbono</td><td id="p-carbs"></td></tr>
+        <tr><td id="lbl-sugars">de los cuales azúcares</td><td id="p-sugars"></td></tr>
+        <tr><td id="lbl-fats">Grasas / Proteínas / Sal</td><td>0 g</td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:0.82rem; margin-top:12px;"><strong id="lbl-ing">Ingredientes:</strong> <span id="p-ing"></span></p>
+    <p style="font-size:0.82rem; color:#991b1b;"><strong id="lbl-alg">Alérgenos:</strong> <span id="p-alg"></span></p>
+
+    <button type="button" class="btn-sec" id="btnImprimir" onclick="window.print()">Imprimir Datos de Etiqueta (PDF)</button>
+  </section>
+
+  <!-- SECCIÓN 3: QR PARA ETIQUETA DIGITAL -->
+  <section class="card qr-panel" id="sec3Qr">
+    <span class="badge">Sección 3 · QR Etiqueta Digital</span>
+    <h2>QR de Etiqueta Digital</h2>
+    <p style="font-size:0.82rem; color:#4b5563; margin-top:0;">Escanea este código con el móvil para abrir la etiqueta digital del producto.</p>
+
+    <div class="qr-frame">
+      <div id="qrcode"></div>
+    </div>
+
+    <div class="url-box" id="textoUrlQr"></div>
+  </section>
+
 </div>
 
 <script>
   const URL_BASE = 'https://gitrub430.github.io/E-tiq-Agro/';
-  const STORAGE_KEY = 'etiqagro_lote_actual';
-  let idiomaActual = 'es';
+  const STORAGE_KEY = 'etiqagro_datos_v3';
+  let idioma = 'es';
 
-  const textos = {
-    es: { lot: 'Lote:', nut: 'Información Nutricional (100 ml)', energy: 'Valor energético', carbs: 'Hidratos de carbono', sugars: 'de los cuales azúcares', fats: 'Grasas / Proteínas / Sal', ing: 'Ingredientes:', alg: 'Alérgenos:', soloTitulo: 'Etiqueta del Producto' },
-    eu: { lot: 'Lotea:', nut: 'Nutrizio-informazioa (100 ml)', energy: 'Balio energetikoa', carbs: 'Karbohidratoak', sugars: 'horietatik azukreak', fats: 'Koipeak / Proteinak / Gatza', ing: 'Osagaiak:', alg: 'Alergenoak:', soloTitulo: 'Produktuaren Etiketa' },
-    en: { lot: 'Batch:', nut: 'Nutrition Declaration (100 ml)', energy: 'Energy', carbs: 'Carbohydrate', sugars: 'of which sugars', fats: 'Fat / Protein / Salt', ing: 'Ingredients:', alg: 'Allergens:', soloTitulo: 'Product Label' }
+  const i18n = {
+    es: { lot: 'Lote:', nut: 'Información Nutricional (100 ml)', energy: 'Valor energético', carbs: 'Hidratos de carbono', sugars: 'de los cuales azúcares', fats: 'Grasas / Proteínas / Sal', ing: 'Ingredientes:', alg: 'Alérgenos:', tituloSolo: 'Etiqueta Digital del Producto' },
+    eu: { lot: 'Lotea:', nut: 'Nutrizio-informazioa (100 ml)', energy: 'Balio energetikoa', carbs: 'Karbohidratoak', sugars: 'horietatik azukreak', fats: 'Koipeak / Proteinak / Gatza', ing: 'Osagaiak:', alg: 'Alergenoak:', tituloSolo: 'Produktuaren Etiketa Digitala' },
+    en: { lot: 'Batch:', nut: 'Nutrition Declaration (100 ml)', energy: 'Energy', carbs: 'Carbohydrate', sugars: 'of which sugars', fats: 'Fat / Protein / Salt', ing: 'Ingredients:', alg: 'Allergens:', tituloSolo: 'Digital Product Label' }
   };
 
-  function leerNum(id) {
+  function num(id) {
     return parseFloat(String(document.getElementById(id).value || '0').replace(',', '.')) || 0;
   }
 
-  function obtenerDatosFormulario() {
+  function obtenerDatos() {
     return {
       producer: document.getElementById('producer').value.trim(),
       product: document.getElementById('product').value.trim(),
       lot: document.getElementById('lot').value.trim(),
-      alc: leerNum('alc'),
-      sugar: leerNum('sugar'),
+      alc: num('alc'),
+      sugar: num('sugar'),
       ingredients: document.getElementById('ingredients').value.trim(),
       allergens: document.getElementById('allergens').value.trim()
     };
   }
 
-  function esVistaSoloCliente() {
+  function esModoEscaneo() {
     const params = new URLSearchParams(window.location.search);
     return params.get('c') === '1' || window.location.hash.startsWith('#d=');
   }
 
   function cambiarIdioma(lang, btn) {
-    idiomaActual = lang;
+    idioma = lang;
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    actualizarVista();
+    actualizarFicha();
   }
 
-  function actualizarVista() {
-    const t = textos[idiomaActual];
+  function actualizarFicha() {
+    const t = i18n[idioma];
     document.getElementById('lbl-lot').innerText = t.lot;
     document.getElementById('lbl-nut').innerText = t.nut;
     document.getElementById('lbl-energy').innerText = t.energy;
@@ -172,8 +188,8 @@
     document.getElementById('p-ing').innerText = document.getElementById('ingredients').value;
     document.getElementById('p-alg').innerText = document.getElementById('allergens').value;
 
-    const alc = leerNum('alc');
-    const sugarG100 = leerNum('sugar') / 10;
+    const alc = num('alc');
+    const sugarG100 = num('sugar') / 10;
     const kcal = Math.round((alc * 5.523) + (sugarG100 * 4) + 2);
     const kj = Math.round(kcal * 4.184);
 
@@ -181,60 +197,72 @@
     document.getElementById('p-carbs').innerText = `${(sugarG100 + 0.2).toFixed(1)} g`;
     document.getElementById('p-sugars').innerText = `${sugarG100.toFixed(1)} g`;
 
-    if (esVistaSoloCliente()) {
-      document.getElementById('tituloEtiqueta').innerText = t.soloTitulo;
+    if (esModoEscaneo()) {
+      document.getElementById('tituloFicha').innerText = t.tituloSolo;
     }
   }
 
   function generarQR() {
-    const datos = obtenerDatosFormulario();
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(datos));
-    } catch (e) {}
+    const datos = obtenerDatos();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(datos)); } catch (e) {}
 
     const qrDiv = document.getElementById('qrcode');
     qrDiv.innerHTML = '';
-    const urlCorta = `${URL_BASE}?c=1`;
-    document.getElementById('notaQr').innerText = urlCorta;
+
+    // Enlace corto para que el QR sea fácil de leer por la cámara del móvil
+    const urlDestino = `${URL_BASE}?c=1`;
+    document.getElementById('textoUrlQr').innerText = urlDestino;
+
+    if (typeof QRCode === 'undefined') {
+      qrDiv.innerHTML = '<span style="color:#991b1b;font-size:0.8rem;">Error cargando librería QR.</span>';
+      return;
+    }
 
     new QRCode(qrDiv, {
-      text: urlCorta,
-      width: 190,
-      height: 190,
+      text: urlDestino,
+      width: 180,
+      height: 180,
       colorDark: '#000000',
       colorLight: '#ffffff',
       correctLevel: QRCode.CorrectLevel.L
     });
   }
 
-  function inicializar() {
-    try {
-      const guardado = localStorage.getItem(STORAGE_KEY);
-      if (guardado) {
-        const d = JSON.parse(guardado);
-        if (d.producer !== undefined) document.getElementById('producer').value = d.producer;
-        if (d.product !== undefined) document.getElementById('product').value = d.product;
-        if (d.lot !== undefined) document.getElementById('lot').value = d.lot;
-        if (d.alc !== undefined) document.getElementById('alc').value = d.alc;
-        if (d.sugar !== undefined) document.getElementById('sugar').value = d.sugar;
-        if (d.ingredients !== undefined) document.getElementById('ingredients').value = d.ingredients;
-        if (d.allergens !== undefined) document.getElementById('allergens').value = d.allergens;
-      }
-    } catch (e) {}
+  function refrescarTodo() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obtenerDatos())); } catch (e) {}
+    actualizarFicha();
+  }
 
-    if (esVistaSoloCliente()) {
-      document.getElementById('panelViticola').classList.add('oculto');
-      document.getElementById('bloqueQr').classList.add('oculto');
-      document.getElementById('contenedorPrincipal').classList.add('solo-cliente');
-      document.getElementById('tarjetaEtiqueta').style.background = '#ffffff';
-      actualizarVista();
+  function cargarGuardado() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.producer !== undefined) document.getElementById('producer').value = d.producer;
+      if (d.product !== undefined) document.getElementById('product').value = d.product;
+      if (d.lot !== undefined) document.getElementById('lot').value = d.lot;
+      if (d.alc !== undefined) document.getElementById('alc').value = d.alc;
+      if (d.sugar !== undefined) document.getElementById('sugar').value = d.sugar;
+      if (d.ingredients !== undefined) document.getElementById('ingredients').value = d.ingredients;
+      if (d.allergens !== undefined) document.getElementById('allergens').value = d.allergens;
+    } catch (e) {}
+  }
+
+  function iniciar() {
+    cargarGuardado();
+    if (esModoEscaneo()) {
+      document.getElementById('sec1Edicion').classList.add('oculto');
+      document.getElementById('sec3Qr').classList.add('oculto');
+      document.getElementById('btnImprimir').classList.add('oculto');
+      document.getElementById('layoutPrincipal').classList.add('vista-qr-unica');
+      actualizarFicha();
     } else {
-      actualizarVista();
+      actualizarFicha();
       generarQR();
     }
   }
 
-  inicializar();
+  iniciar();
 </script>
 </body>
 </html>
