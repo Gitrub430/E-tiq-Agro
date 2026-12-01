@@ -27,7 +27,8 @@
     .lang-btn.active { background: var(--primary); color: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
     td, th { border-bottom: 1px solid #e5e7eb; padding: 6px 4px; text-align: left; }
-    #qrcode { display: flex; justify-content: center; margin: 16px 0; }
+    #qrcode { display: flex; justify-content: center; margin: 16px 0; padding: 8px; background: #fff; }
+    #qrcode img { max-width: 140px; height: auto; }
     .badge { background: #ecfdf5; color: #065f46; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
     .oculto { display: none !important; }
   </style>
@@ -35,7 +36,6 @@
 <body>
 
 <div class="container" id="contenedorPrincipal">
-  <!-- PANEL PRODUCTOR (SOLO MODO DUAL) -->
   <div class="card" id="panelProductor">
     <span class="badge">MVP Prototipo · Reglamento UE 2021/2117</span>
     <h1>EtiqAgro · Generador QR y Lote</h1>
@@ -76,7 +76,6 @@
     <button type="button" class="btn-sec" onclick="window.print()">Imprimir Ficha Interna de Trazabilidad (PDF)</button>
   </div>
 
-  <!-- FICHA DE ETIQUETA (VISTA PREVIA EN MODO DUAL / SOLO LECTURA AL ESCANEAR QR) -->
   <div class="card" id="tarjetaEtiqueta" style="background:#f3f4f6;">
     <h2 id="tituloEtiqueta" style="text-align:center; border:none;">Vista Previa en Móvil del Consumidor</h2>
     <div class="phone-preview">
@@ -167,38 +166,42 @@
     const qrBox = document.getElementById('qrcode');
     qrBox.innerHTML = '';
 
+    // URL corta y limpia para que el QR tenga pocos puntos y se lea rápido
     const params = new URLSearchParams({
-      modo: 'consumidor',
-      bodega: document.getElementById('producer').value,
-      producto: document.getElementById('product').value,
-      lote: document.getElementById('lot').value,
-      alc: document.getElementById('alc').value,
-      azucar: document.getElementById('sugar').value,
-      ingredientes: document.getElementById('ingredients').value,
-      alergenos: document.getElementById('allergens').value
+      m: 'c',
+      b: document.getElementById('producer').value.trim(),
+      p: document.getElementById('product').value.trim(),
+      l: document.getElementById('lot').value.trim(),
+      a: document.getElementById('alc').value.trim(),
+      z: document.getElementById('sugar').value.trim()
     });
 
     const urlQr = `${URL_BASE_GITHUB}?${params.toString()}`;
     new QRCode(qrBox, {
       text: urlQr,
-      width: 110,
-      height: 110,
-      colorDark: '#5b1829',
-      colorLight: '#ffffff'
+      width: 140,
+      height: 140,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.L
     });
   }
 
   function cargarParametrosSiExisten() {
     const params = new URLSearchParams(window.location.search);
-    if (!esModoSoloLectura()) return;
+    if (params.get('m') !== 'c' && params.get('modo') !== 'consumidor') return;
+
+    if (params.has('b')) document.getElementById('producer').value = params.get('b');
+    if (params.has('p')) document.getElementById('product').value = params.get('p');
+    if (params.has('l')) document.getElementById('lot').value = params.get('l');
+    if (params.has('a')) document.getElementById('alc').value = params.get('a');
+    if (params.has('z')) document.getElementById('sugar').value = params.get('z');
 
     if (params.has('bodega')) document.getElementById('producer').value = params.get('bodega');
     if (params.has('producto')) document.getElementById('product').value = params.get('producto');
     if (params.has('lote')) document.getElementById('lot').value = params.get('lote');
     if (params.has('alc')) document.getElementById('alc').value = params.get('alc');
     if (params.has('azucar')) document.getElementById('sugar').value = params.get('azucar');
-    if (params.has('ingredientes')) document.getElementById('ingredients').value = params.get('ingredientes');
-    if (params.has('alergenos')) document.getElementById('allergens').value = params.get('alergenos');
 
     document.getElementById('panelProductor').classList.add('oculto');
     document.getElementById('qrcode').classList.add('oculto');
